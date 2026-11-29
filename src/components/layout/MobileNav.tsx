@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 const idle = 'flex size-10 items-center justify-center text-text-secondary opacity-60'
 
-// Favorites, cart and profile are disabled until those screens exist. The centre button focuses the search field.
+// Favorites and cart are disabled until those screens exist. The centre button focuses the search field.
 export function MobileNav() {
   return (
     <nav
@@ -35,9 +35,10 @@ export function MobileNav() {
       <span aria-disabled="true" role="img" aria-label="Carrinho (em breve)" className={cn(idle)}>
         <ShoppingCart />
       </span>
-      <span aria-disabled="true" role="img" aria-label="Perfil (em breve)" className={cn(idle)}>
+      {/* Profile arrives in F8; until then this is the mobile way into sign-in. */}
+      <Link to="/login" aria-label="Entrar" className="flex size-10 items-center justify-center text-text-secondary">
         <User />
-      </span>
+      </Link>
     </nav>
   )
 }
