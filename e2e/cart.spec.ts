@@ -31,11 +31,12 @@ test('a visitor builds a cart, applies coupons, keeps it after refresh and after
 
   // Checkout needs an account: the visitor signs in and the same cart is waiting.
   await page.getByRole('button', { name: 'Conectar e finalizar' }).click()
-  await expect(page).toHaveURL(/\/login\?redirect=%2Fcarrinho/)
+  await expect(page).toHaveURL(/\/login\?redirect=%2Fpagamento/)
   await page.getByRole('textbox', { name: 'contato@email.com' }).fill('demo@kurio.test')
   await page.getByRole('textbox', { name: 'Senha' }).fill('Demo1234!')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
-  await expect(page).toHaveURL(/\/carrinho$/)
+  await expect(page).toHaveURL(/\/pagamento$/)
+  await page.goto('/carrinho')
   await expect(page.getByRole('link', { name: 'Emerald Ape #042', exact: true })).toBeVisible()
   await expect(total).toHaveText('1.087 ETH')
 

@@ -33,4 +33,14 @@ export const walletHandlers = [
     commit()
     return HttpResponse.json(view(g.userId!))
   }),
+
+  // Simulated wallet handshake for checkout: answers with the address, or a refusal in the `walletRejected` scenario.
+  http.post('/api/wallets/:slot/connect', async ({ request, params }) => {
+    const g = await guard(request)
+    if (g.res) return g.res
+    const wallet = view(g.userId!)[params.slot as Slot]
+    if (!SLOTS.includes(params.slot as Slot) || !wallet) return fail(404, 'not_found', 'Carteira não encontrada.')
+    if (getScenario() === 'walletRejected') return fail(403, 'wallet_rejected', 'A conexão foi recusada na carteira.')
+    return HttpResponse.json({ address: wallet.address })
+  }),
 ]

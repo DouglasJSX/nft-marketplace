@@ -4,6 +4,7 @@ import { addItemInput, couponInput, qtyInput, type Cart } from '@/api/cart'
 import { fail } from './auth'
 import { commit, db, userFromToken } from './db'
 import { NFTS } from './fixtures'
+import { settlePending } from './orders'
 import { getScenario, simulate } from './scenario'
 
 const NETWORK_FEE = '0.016'
@@ -17,7 +18,7 @@ const itemId = (nftId: string, editionId: string) => `${nftId}_${editionId}`
 const stockOf = (nftId: string, editionId: string) => NFTS.find((n) => n.id === nftId)?.editions.find((e) => e.id === editionId)?.available
 
 // Everything the UI shows comes from here: prices and stock are read from the catalog at request time, money via Big.
-function view(key: string): Cart {
+export function view(key: string): Cart {
   const cart = db.carts[key] ?? { items: [], coupon: null }
   const items = cart.items.flatMap((i) => {
     const nft = NFTS.find((n) => n.id === i.nftId)
@@ -78,6 +79,7 @@ const fieldErrors = (issues: { path: PropertyKey[]; message: string }[]) => Obje
 export const cartHandlers = [
   http.get('/api/cart', async ({ request }) => {
     const g = await guard(request)
+    if (!g.res && !g.key!.startsWith('guest:')) settlePending(g.key!)
     return g.res ?? HttpResponse.json(view(g.key!))
   }),
 

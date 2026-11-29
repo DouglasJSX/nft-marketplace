@@ -9,12 +9,12 @@ import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 
-const control = 'h-10 w-full rounded-[3px] border border-border bg-ink px-3 text-sm text-text-primary placeholder:text-secondary aria-invalid:border-destructive'
+export const control = 'h-10 w-full rounded-[3px] border border-border bg-ink px-3 text-sm text-text-primary placeholder:text-secondary aria-invalid:border-destructive'
 const EMPTY = { label: '', network: '', address: '' } as unknown as WalletInput
 type A11y = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 const TITLES: Record<Slot, string> = { primary: 'Carteira principal', secondary: 'Carteira secundária' }
 
-function Labelled({ label, error, children }: { label: string; error?: string; children: (p: A11y) => ReactNode }) {
+export function Labelled({ label, error, children }: { label: string; error?: string; children: (p: A11y) => ReactNode }) {
   const id = useId()
   return (
     <div className="flex flex-col gap-1">

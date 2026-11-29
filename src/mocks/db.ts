@@ -1,12 +1,17 @@
 // In-memory mock database mirrored in localStorage, so accounts survive a refresh. Every mutation goes through commit().
 type StoredUser = { id: string; username: string; email: string; salt: string; hash: string }
+import type { Order } from '@/api/orders'
+
 type Wallet = { label: string; network: string; address: string }
+// The order as the client sees it, plus what the "server" needs: owner, idempotency key + body, and how it will end.
+export type StoredOrder = Order & { userId: string; key: string; body: string; resolveAt: number; outcome: 'confirmed' | 'declined' }
 type Db = {
   users: StoredUser[]
   sessions: Record<string, { userId: string; expiresAt: number }>
   favorites: Record<string, string[]> // userId -> NFT ids, oldest first
   wallets: Record<string, { primary?: Wallet | null; secondary?: Wallet | null }> // userId -> wallets
   carts: Record<string, { items: { nftId: string; editionId: string; qty: number }[]; coupon: string | null }> // key: userId, or `guest:<cart id>`
+  orders: StoredOrder[]
 }
 
 const KEY = 'gm:db:v1'
@@ -15,11 +20,11 @@ export const SESSION_TTL_MS = 60 * 60 * 1000
 const load = (): Db => {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { favorites: {}, carts: {}, wallets: {}, ...(JSON.parse(raw) as Partial<Db>) } as Db // `favorites`/`carts`/`wallets` are missing in dbs saved before F3/F4/F5
+    if (raw) return { favorites: {}, carts: {}, wallets: {}, orders: [], ...(JSON.parse(raw) as Partial<Db>) } as Db // collections added after F2 are missing in older saved dbs
   } catch {
     /* corrupt or blocked storage: start clean */
   }
-  return { users: [], sessions: {}, favorites: {}, carts: {}, wallets: {} }
+  return { users: [], sessions: {}, favorites: {}, carts: {}, wallets: {}, orders: [] }
 }
 
 export const db: Db = load()

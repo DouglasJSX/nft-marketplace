@@ -9,7 +9,7 @@ export const addItemInput = z.object({ nftId: z.string(), editionId: z.string(),
 export const qtyInput = z.object({ qty: z.number().int().min(1, 'A quantidade mínima é 1.') })
 export const couponInput = z.object({ code: z.string().trim().min(1, 'Informe um código promocional.') })
 
-const itemSchema = z.object({
+export const itemSchema = z.object({
   id: z.string(),
   nftId: z.string(),
   name: z.string(),
