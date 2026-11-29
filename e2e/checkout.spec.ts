@@ -1,44 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { addTwoApes, realtimeOnline, reviewOrder, setScenario, signInWithWallet } from './helpers'
 
-// Only once the app has booted (MSW running), otherwise the request reaches the static server.
-const setScenario = async (page: Page, name: string) =>
-  expect(await page.evaluate((n) => fetch('/__mock/scenario', { method: 'POST', body: JSON.stringify({ name: n }) }).then((r) => r.status), name)).toBe(200)
 // Read straight from the mock db: proves the API holds exactly one order, whatever the UI shows.
 const orderCount = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('gm:db:v1') ?? '{}').orders ?? []).length as number)
-
-// Signs in as the demo user and saves a primary wallet through the API (the wallet form is covered by wallets.spec).
-async function signInWithWallet(page: Page) {
-  await page.goto('/login')
-  await page.getByRole('textbox', { name: 'contato@email.com' }).fill('demo@kurio.test')
-  await page.getByRole('textbox', { name: 'Senha' }).fill('Demo1234!')
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
-  await expect(page).not.toHaveURL(/\/login/)
-  const status = await page.evaluate(() =>
-    fetch('/api/wallets/primary', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('gm:session')}` },
-      body: JSON.stringify({ label: 'Principal', network: 'ethereum', address: '0x1111111111111111111111111111111111111111' }),
-    }).then((r) => r.status),
-  )
-  expect(status).toBe(200)
-}
-
-// nft-001 "Emerald Ape #042": 1.19 ETH, edition 1/10 has 2 units. 2 × 1.19 + 0.016 fee = 2.396 ETH.
-async function addTwoApes(page: Page) {
-  await page.goto('/nfts/nft-001')
-  await page.getByRole('radio', { name: '1/10' }).click()
-  await page.getByRole('button', { name: 'Aumentar quantidade' }).click()
-  await page.getByRole('button', { name: /comprar/i }).click()
-  await expect(page).toHaveURL(/\/carrinho$/)
-}
-
-async function reviewOrder(page: Page) {
-  await page.getByRole('radio', { name: /Principal/ }).check()
-  await page.getByRole('button', { name: 'Conectar carteira' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Conectada' })).toBeVisible()
-  await page.getByRole('button', { name: 'Revisar pedido' }).click()
-  await expect(page.getByRole('heading', { name: 'Revise seu pedido' })).toBeVisible()
-}
 
 test('full purchase: catalog → cart → payment → confirmed receipt (E2E 6)', async ({ page }) => {
   await signInWithWallet(page)
@@ -97,13 +61,15 @@ test('a timeout after the order was created is recovered by retrying the same at
   await expect(page.getByTestId('checkout-total')).toHaveText('2.396 ETH')
   await setScenario(page, 'orderTimeout')
   await reviewOrder(page)
+  await realtimeOnline(page)
 
+  // The answer is lost, but the order settles on the server and its events empty the cart while the client waits.
   await page.getByRole('button', { name: 'Confirmar compra' }).click()
   await expect(page.getByRole('alert').filter({ hasText: 'Não recebemos a resposta do pedido' })).toBeVisible({ timeout: 10_000 })
   expect(await orderCount(page)).toBe(1) // the API did create it
 
   // Same body → same Idempotency-Key → the API answers with the order it already has (the scenario only hangs new orders).
-  await page.getByRole('button', { name: 'Confirmar compra' }).click()
+  await page.getByRole('button', { name: 'Recuperar pedido' }).click()
   await expect(page).toHaveURL(/\/pedidos\/[\w-]+$/)
   await expect(page.getByRole('heading', { name: 'Seus NFTs agora estão na sua carteira' })).toBeVisible({ timeout: 10_000 })
   expect(await orderCount(page)).toBe(1)

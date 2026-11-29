@@ -4,7 +4,10 @@ import { orderInput, orderSchema } from '@/api/orders'
 import { fail } from './auth'
 import { view as cartView } from './cart'
 import { commit, db, userFromToken, type StoredOrder } from './db'
+import { NFTS } from './fixtures'
+import { updateNft } from './nfts'
 import { getScenario, simulate } from './scenario'
+import { emit } from './socket'
 
 const SETTLE_MS = 1500 // how long a payment stays pending
 const EXPLORERS: Record<string, string> = { ethereum: 'https://etherscan.io/tx/', polygon: 'https://polygonscan.com/tx/', solana: 'https://solscan.io/tx/' }
@@ -20,8 +23,9 @@ async function guard(request: Request) {
 // The contract schema drops the server-only fields (owner, key, body, outcome).
 const publicOrder = (order: StoredOrder) => orderSchema.parse(order)
 
-// Payment resolves lazily on read, so a pending order survives refreshes and reconnections and always ends the same way.
-// Terminal states never change again. On confirmation only the purchased quantities leave the cart.
+// Payment resolves on a timer (which emits `order.updated`) and also lazily on read, so a pending order survives refreshes,
+// reloads of the mock and reconnections, and always ends the same way. Terminal states never change again.
+// On confirmation only the purchased quantities leave the cart, and the catalog stock drops (emitting `nft.updated`).
 function settle(order: StoredOrder) {
   if (order.status !== 'pending' || Date.now() < order.resolveAt) return
   order.status = order.outcome
@@ -40,9 +44,18 @@ function settle(order: StoredOrder) {
       cart.items = cart.items.filter((i) => i.qty > 0)
       if (cart.coupon === order.quote.coupon?.code) cart.coupon = null // the coupon was spent on this order
     }
+    for (const bought of order.items) {
+      const left = (NFTS.find((n) => n.id === bought.nftId)?.editions.find((e) => e.id === bought.editionId)?.available ?? 0) - bought.qty
+      updateNft(bought.nftId, { available: { [bought.editionId]: left } })
+    }
   }
   commit()
+  emit('order.updated', `order:${order.id}`, order.version, publicOrder(order), order.userId)
 }
+
+// Timers can fire a hair early (settle would then skip), and a reload of the mock loses them: margin, and re-arm on load.
+const arm = (order: StoredOrder) => setTimeout(() => settle(order), Math.max(0, order.resolveAt - Date.now()) + 20)
+db.orders.filter((o) => o.status === 'pending').forEach(arm)
 
 // Also run by the cart read, so a buyer who left the receipt page mid-payment sees the cart as it ended up.
 export const settlePending = (userId: string) => db.orders.filter((o) => o.userId === userId).forEach(settle)
@@ -103,6 +116,7 @@ export const orderHandlers = [
     }
     db.orders.push(order)
     commit()
+    arm(order)
     if (getScenario() === 'orderTimeout') await delay('infinite') // created, but the answer is lost: only a retry with the same key recovers it
     return HttpResponse.json(publicOrder(order), { status: 201 })
   }),

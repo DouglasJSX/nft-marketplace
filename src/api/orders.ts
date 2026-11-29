@@ -38,12 +38,13 @@ export const orderSchema = z.object({
 })
 export type Order = z.infer<typeof orderSchema>
 
-// Private cache entry (not in PUBLIC_KEYS). Polls while pending; F7's `order.updated` event makes this faster, not required.
+// Private cache entry (not in PUBLIC_KEYS). `order.updated` (realtime/Realtime.tsx) settles it; a reconnection refetches it.
+// The slow poll while pending is only a safety net for a socket that never comes back.
 export const orderQuery = (id: string) =>
   queryOptions({
     queryKey: ['orders', id],
     queryFn: async ({ signal }) => orderSchema.parse((await api.get(`/orders/${encodeURIComponent(id)}`, { signal })).data),
-    refetchInterval: (q) => (q.state.data?.status === 'pending' ? 1000 : false),
+    refetchInterval: (q) => (q.state.data?.status === 'pending' ? 15_000 : false),
   })
 
 // One key per attempt: resending the same body (double click, retry after a timeout, refresh) reuses the key, so the API

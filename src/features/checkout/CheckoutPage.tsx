@@ -150,6 +150,26 @@ export function CheckoutPage() {
           onRetry={() => void Promise.all([refetch(), wallets.refetch()])}
           retrying={isFetching || wallets.isFetching}
         />
+      ) : cart.items.length === 0 && reviewed && (create.isPending || (create.error instanceof ApiError && create.error.status === null)) ? (
+        // The order went through while its answer was in flight or lost (a realtime event emptied the cart):
+        // resending the same attempt reuses its Idempotency-Key, so the API hands back that order instead of a new one.
+        <div className="mx-auto flex max-w-xl flex-col items-center gap-4 py-16 text-center">
+          {create.isError ? (
+            <>
+              <p role="alert" className="text-text-primary">
+                Não recebemos a resposta do pedido, e seu carrinho mudou: a compra pode ter sido concluída.
+              </p>
+              <button type="button" onClick={() => confirm(reviewed)} className="rounded-md bg-primary px-4 py-2 font-bold text-ink">
+                Recuperar pedido
+              </button>
+              <Link to="/" className="text-sm text-accent underline">
+                Voltar ao início
+              </Link>
+            </>
+          ) : (
+            <p role="status">Enviando pedido…</p>
+          )}
+        </div>
       ) : cart.items.length === 0 ? (
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4 py-16 text-center">
           <h2 className="text-2xl font-bold text-text-primary">Seu carrinho está vazio</h2>
