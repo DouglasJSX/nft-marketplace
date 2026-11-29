@@ -45,7 +45,7 @@ function Stars({ rating }: { rating: number }) {
 
 function DetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Carregando NFT" className="flex flex-col gap-8 md:flex-row">
+    <div aria-busy="true" aria-label="Carregando NFT" className="flex flex-col gap-8 md:min-h-[1390px] md:flex-row md:items-start">
       <Skeleton className="aspect-square w-full md:w-[573px] md:max-w-[55%]" />
       <div className="flex flex-1 flex-col gap-4">
         <Skeleton className="h-9 w-3/4" />
