@@ -1,8 +1,31 @@
 import Big from 'big.js'
 import { http, HttpResponse } from 'msw'
 import { CATEGORIES, NETWORKS, TABS, SORTS, type CatalogParams, type Nft, type NftList } from '@/api/nfts'
+import { commit, db } from './db'
 import { NFTS } from './fixtures'
 import { getScenario, simulate } from './scenario'
+import { emit, send, type RealtimeEvent } from './socket'
+
+// Live price/stock changes are stored over the fixtures, so REST answers and refreshes agree with the events sent.
+for (const nft of NFTS) {
+  const o = db.catalog[nft.id]
+  if (!o) continue
+  nft.priceEth = o.priceEth
+  nft.version = o.version
+  nft.editions.forEach((e) => (e.available = o.available[e.id] ?? e.available))
+}
+
+// The single way the catalog changes (purchases, `/__mock/emit`): bump the version, persist, then announce `nft.updated`.
+export function updateNft(id: string, change: { priceEth?: string; available?: Record<string, number> }) {
+  const nft = NFTS.find((n) => n.id === id)
+  if (!nft) return null
+  if (change.priceEth) nft.priceEth = change.priceEth
+  nft.editions.forEach((e) => (e.available = Math.max(0, change.available?.[e.id] ?? e.available)))
+  nft.version++
+  db.catalog[id] = { priceEth: nft.priceEth, version: nft.version, available: Object.fromEntries(nft.editions.map((e) => [e.id, e.available])) }
+  commit()
+  return emit('nft.updated', `nft:${id}`, nft.version, nft)
+}
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
@@ -97,5 +120,17 @@ export const nftHandlers = [
     return nft
       ? HttpResponse.json(nft)
       : HttpResponse.json({ error: { code: 'not_found', message: 'NFT não encontrado.' } }, { status: 404 })
+  }),
+  // Playwright/devtools: `{ nftId, priceEth?, available? }` changes the catalog for real; `{ event }` resends a raw event
+  // (to exercise duplicates and stale versions on the client) without touching any data.
+  http.post('/__mock/emit', async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as { nftId?: string; priceEth?: string; available?: Record<string, number>; event?: RealtimeEvent }
+    if (body.event) {
+      send(body.event)
+      return HttpResponse.json(body.event)
+    }
+    if (body.priceEth && !/^\d+(\.\d+)?$/.test(body.priceEth)) return HttpResponse.json({ error: 'priceEth must be a decimal string' }, { status: 400 })
+    const event = body.nftId ? updateNft(body.nftId, body) : null
+    return event ? HttpResponse.json(event) : HttpResponse.json({ error: 'unknown nftId' }, { status: 404 })
   }),
 ]
