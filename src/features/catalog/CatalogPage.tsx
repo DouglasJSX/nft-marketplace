@@ -112,6 +112,7 @@ export function CatalogPage() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const [drawer, setDrawer] = useState(false)
+  const drawerTrigger = useRef<HTMLButtonElement>(null) // taps may not focus the opener, so Radix has nothing to restore
   const params = toParams(search)
   const { data, isError, error, isPending, isFetching, isPlaceholderData, refetch } = useQuery(nftListQuery(params))
 
@@ -142,7 +143,7 @@ export function CatalogPage() {
     <div className="mx-auto max-w-[1200px] px-4 md:px-6 xl:px-0">
       <div className="flex items-center gap-3 pt-6 md:hidden">
         <SearchField key={clears} value={search.q ?? ''} onCommit={commitQuery} className="flex-1" />
-        <button type="button" onClick={() => setDrawer(true)} aria-label="Abrir filtros" className="flex size-12 items-center justify-center rounded-lg bg-primary text-ink">
+        <button ref={drawerTrigger} type="button" onClick={() => setDrawer(true)} aria-label="Abrir filtros" className="flex size-12 items-center justify-center rounded-lg bg-primary text-ink">
           <SlidersHorizontal />
         </button>
       </div>
@@ -241,7 +242,7 @@ export function CatalogPage() {
       <Dialog.Root open={drawer} onOpenChange={setDrawer}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
-          <Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 flex w-[min(340px,90vw)] flex-col overflow-y-auto bg-background">
+          <Dialog.Content aria-describedby={undefined} onCloseAutoFocus={(e) => (e.preventDefault(), drawerTrigger.current?.focus())} className="fixed inset-y-0 left-0 z-50 flex w-[min(340px,90vw)] flex-col overflow-y-auto bg-background">
             <div className="flex items-center justify-between p-4">
               <Dialog.Title className="text-lg font-bold">Filtros</Dialog.Title>
               <Dialog.Close aria-label="Fechar filtros" className="rounded-md p-1">
