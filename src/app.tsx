@@ -2,7 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRouter, RouterProvider } from '@tanstack/react-router'
-import { isClientError } from './api/client'
+import { resetSession } from './api/auth'
+import { isClientError, sessionEvents } from './api/client'
 import { routeTree } from './routeTree.gen'
 
 // Cache/retry policy (documented in ARCHITECTURE.md): 30s fresh window, one quick retry for network/5xx failures,
@@ -18,6 +19,14 @@ const queryClient = new QueryClient({
   },
 })
 const router = createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent' })
+
+// A request made with a token was rejected: private cache belongs to a dead session, so drop it and resume after login.
+sessionEvents.addEventListener('expired', () => {
+  resetSession(queryClient, null)
+  const { pathname, href } = router.state.location
+  if (pathname === '/login' || pathname === '/cadastro') return
+  void router.navigate({ to: '/login', search: { redirect: href } })
+})
 
 declare module '@tanstack/react-router' {
   interface Register {

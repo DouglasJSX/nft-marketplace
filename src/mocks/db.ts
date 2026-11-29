@@ -1,0 +1,67 @@
+// In-memory mock database mirrored in localStorage, so accounts survive a refresh. Every mutation goes through commit().
+type StoredUser = { id: string; username: string; email: string; salt: string; hash: string }
+type Db = { users: StoredUser[]; sessions: Record<string, { userId: string; expiresAt: number }> }
+
+const KEY = 'gm:db:v1'
+export const SESSION_TTL_MS = 60 * 60 * 1000
+
+const load = (): Db => {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) return JSON.parse(raw) as Db
+  } catch {
+    /* corrupt or blocked storage: start clean */
+  }
+  return { users: [], sessions: {} }
+}
+
+export const db: Db = load()
+
+export function commit() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db))
+  } catch {
+    /* storage blocked: the db lives for this page load only */
+  }
+}
+
+const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+// Passwords are never stored in clear: SHA-256 over a per-user random salt + password.
+export const hashPassword = async (password: string, salt: string) =>
+  hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + password)))
+
+export async function createUser(username: string, email: string, password: string): Promise<StoredUser> {
+  const salt = crypto.randomUUID()
+  const user = { id: crypto.randomUUID(), username, email: email.toLowerCase(), salt, hash: await hashPassword(password, salt) }
+  db.users.push(user)
+  commit()
+  return user
+}
+
+export function openSession(userId: string) {
+  const token = crypto.randomUUID()
+  db.sessions[token] = { userId, expiresAt: Date.now() + SESSION_TTL_MS }
+  commit()
+  return token
+}
+
+export function userFromToken(header: string | null) {
+  const token = header?.match(/^Bearer (.+)$/)?.[1]
+  const session = token ? db.sessions[token] : undefined
+  if (!token || !session) return null
+  if (session.expiresAt < Date.now()) {
+    delete db.sessions[token]
+    commit()
+    return null
+  }
+  return { token, user: db.users.find((u) => u.id === session.userId) ?? null }
+}
+
+// For the Playwright "session expired" scenario.
+export function expireAllSessions() {
+  db.sessions = {}
+  commit()
+}
+
+// Demo account so a reviewer can sign in without registering first (fictitious credentials).
+if (!db.users.some((u) => u.email === 'demo@kurio.test')) await createUser('demo', 'demo@kurio.test', 'Demo1234!')
