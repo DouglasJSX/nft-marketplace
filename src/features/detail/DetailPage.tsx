@@ -19,6 +19,7 @@ import { NftCard, NftCardSkeleton } from '@/features/catalog/NftCard'
 import { FavoriteButton } from './FavoriteButton'
 import { withUnit } from '@/lib/money'
 import { nftImage, nftSrcSet } from '@/lib/nftImage'
+import { rovingKeys } from '@/lib/roving'
 import { cn } from '@/lib/utils'
 
 const route = getRouteApi('/nfts/$nftId')
@@ -196,7 +197,7 @@ function Content({ nft }: { nft: Nft }) {
 
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-3 text-[15px] leading-4 font-bold">Edição:</legend>
-            <div role="radiogroup" aria-label="Edição" className="flex flex-wrap gap-1.5">
+            <div role="radiogroup" aria-label="Edição" onKeyDown={rovingKeys} className="flex flex-wrap gap-1.5">
               {nft.editions.map((e) => {
                 const on = e.id === editionId
                 const off = e.available === 0
@@ -206,6 +207,7 @@ function Content({ nft }: { nft: Nft }) {
                     type="button"
                     role="radio"
                     aria-checked={on}
+                    tabIndex={on ? 0 : -1}
                     disabled={off}
                     onClick={() => pickEdition(e.id, e.available)}
                     className={cn('rounded-full border px-2.5 py-1.5 text-sm', on ? 'border-accent font-medium text-accent' : 'border-border-soft text-text-secondary', off && 'line-through opacity-50')}
@@ -236,7 +238,7 @@ function Content({ nft }: { nft: Nft }) {
           </fieldset>
 
           {/* purchase: inline on desktop, pinned bar on mobile */}
-          <div className="flex items-center justify-between gap-4 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:flex-wrap max-md:rounded-t-3xl max-md:bg-surface-card max-md:p-6 max-md:pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:flex-wrap max-md:rounded-t-3xl max-md:bg-surface-card max-md:p-6 max-md:pt-4">
             <div className="flex items-center gap-4 max-md:w-full max-md:justify-between">
               <span className="text-sm text-text-secondary md:hidden">Qtd.</span>
               {stepper}
@@ -286,13 +288,14 @@ function Content({ nft }: { nft: Nft }) {
       </div>
 
       <section className="mt-16 flex flex-col gap-3 max-md:pb-48">
-        <div role="tablist" aria-label="Informações do NFT" className="flex gap-8 border-b border-primary/40 text-[17px]">
+        <div role="tablist" aria-label="Informações do NFT" onKeyDown={rovingKeys} className="flex gap-8 border-b border-primary/40 text-[17px]">
           {(['details', 'reviews'] as const).map((t) => (
             <button
               key={t}
               role="tab"
               id={`tab-${t}`}
               aria-selected={tab === t}
+              tabIndex={tab === t ? 0 : -1}
               aria-controls={`panel-${t}`}
               onClick={() => setTab(t)}
               className={cn('-mb-px border-b-2 pb-3 leading-4', tab === t ? 'border-accent font-bold text-accent' : 'border-transparent')}
