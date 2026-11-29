@@ -1,0 +1,63 @@
+{
+  "env": {
+    "lighthouse": "13.6.0",
+    "node": "v22.22.2",
+    "chrome": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "os": "win32 10.0.26300 x64",
+    "cpu": "AMD Ryzen 5 3600XT 6-Core Processor             x12",
+    "ramGB": 16,
+    "runsPerCombo": 3,
+    "url": "http://localhost:4173",
+    "throttling": "Lighthouse defaults: mobile = simulated slow 4G + 4x CPU; desktop preset = simulated 10 Mbps, no CPU slowdown"
+  },
+  "medians": [
+    {
+      "page": "home",
+      "profile": "mobile",
+      "runs": 3,
+      "performance": 87,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 92,
+      "lcp": 3669.7639999999997,
+      "cls": 0.008987329112996342,
+      "tbt": 181
+    },
+    {
+      "page": "detail",
+      "profile": "mobile",
+      "runs": 3,
+      "performance": 89,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 92,
+      "lcp": 3580.508999999999,
+      "cls": 0,
+      "tbt": 120
+    },
+    {
+      "page": "home",
+      "profile": "desktop",
+      "runs": 3,
+      "performance": 99,
+      "accessibility": 99,
+      "best-practices": 96,
+      "seo": 92,
+      "lcp": 885.1859999999999,
+      "cls": 0.002120968201653264,
+      "tbt": 0
+    },
+    {
+      "page": "detail",
+      "profile": "desktop",
+      "runs": 3,
+      "performance": 99,
+      "accessibility": 100,
+      "best-practices": 96,
+      "seo": 92,
+      "lcp": 869.0715,
+      "cls": 0,
+      "tbt": 0
+    }
+  ]
+}
