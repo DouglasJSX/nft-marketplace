@@ -4,6 +4,7 @@ type Db = {
   users: StoredUser[]
   sessions: Record<string, { userId: string; expiresAt: number }>
   favorites: Record<string, string[]> // userId -> NFT ids, oldest first
+  carts: Record<string, { items: { nftId: string; editionId: string; qty: number }[]; coupon: string | null }> // key: userId, or `guest:<cart id>`
 }
 
 const KEY = 'gm:db:v1'
@@ -12,11 +13,11 @@ export const SESSION_TTL_MS = 60 * 60 * 1000
 const load = (): Db => {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { favorites: {}, ...(JSON.parse(raw) as Partial<Db>) } as Db // `favorites` is missing in dbs saved before F3
+    if (raw) return { favorites: {}, carts: {}, ...(JSON.parse(raw) as Partial<Db>) } as Db // `favorites`/`carts` are missing in dbs saved before F3/F4
   } catch {
     /* corrupt or blocked storage: start clean */
   }
-  return { users: [], sessions: {}, favorites: {} }
+  return { users: [], sessions: {}, favorites: {}, carts: {} }
 }
 
 export const db: Db = load()

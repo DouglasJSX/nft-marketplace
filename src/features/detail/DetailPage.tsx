@@ -10,6 +10,7 @@ import starFull from '@/assets/icons/star.svg'
 import starEmpty from '@/assets/icons/star-empty.svg'
 import twitter from '@/assets/icons/twitter.svg'
 import zoom from '@/assets/icons/zoom.svg'
+import { cartApi, useCartAction } from '@/api/cart'
 import { ApiError } from '@/api/client'
 import { CATEGORIES, NETWORKS, nftDetailQuery, nftListQuery, type Nft } from '@/api/nfts'
 import { ErrorState } from '@/components/ErrorState'
@@ -87,7 +88,11 @@ function Content({ nft }: { nft: Nft }) {
   const [qty, setQty] = useState(1)
   const [view, setView] = useState(0)
   const [tab, setTab] = useState<'details' | 'reviews'>('details')
+  const router = useRouter()
+  const add = useCartAction(cartApi.add)
   const edition = nft.editions.find((e) => e.id === editionId)
+  const addToCart = (open: boolean) =>
+    editionId && add.mutate({ nftId: nft.id, editionId, qty }, { onSuccess: () => open && void router.navigate({ to: '/carrinho' }) })
   const max = edition?.available ?? 0
   const soldOut = !firstAvailable
   const shareUrl = typeof window === 'undefined' ? '' : window.location.href
@@ -103,19 +108,20 @@ function Content({ nft }: { nft: Nft }) {
   }, [nft.name])
 
   const pickEdition = (id: string, available: number) => {
+    add.reset() // the "added" message described the previous selection
     setEditionId(id)
     setQty((q) => Math.min(q, Math.max(1, available)))
   }
 
   const stepper = (
     <div className="flex items-center gap-3" role="group" aria-label="Quantidade">
-      <button type="button" className={stepBtn} aria-label="Diminuir quantidade" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}>
+      <button type="button" className={stepBtn} aria-label="Diminuir quantidade" disabled={qty <= 1} onClick={() => (add.reset(), setQty((q) => q - 1))}>
         <img src={minus} alt="" className="size-[26px]" />
       </button>
       <output aria-live="polite" className="min-w-5 text-center text-xl">
         {qty}
       </output>
-      <button type="button" className={stepBtn} aria-label="Aumentar quantidade" disabled={qty >= max} onClick={() => setQty((q) => q + 1)}>
+      <button type="button" className={stepBtn} aria-label="Aumentar quantidade" disabled={qty >= max} onClick={() => (add.reset(), setQty((q) => q + 1))}>
         <img src={plus} alt="" className="size-[26px]" />
       </button>
     </div>
@@ -217,6 +223,16 @@ function Content({ nft }: { nft: Nft }) {
                   ? `Limite: ${max} ${max === 1 ? 'unidade disponível' : 'unidades disponíveis'} nesta edição.`
                   : ''}
             </p>
+            {add.isError && (
+              <p role="alert" className="text-sm text-red-400">
+                {add.error instanceof ApiError ? add.error.message : 'Não foi possível adicionar ao carrinho.'}
+              </p>
+            )}
+            {add.isSuccess && (
+              <p role="status" className="text-sm text-accent">
+                Adicionado ao carrinho. <Link to="/carrinho" className="underline">Ver carrinho</Link>
+              </p>
+            )}
           </fieldset>
 
           {/* purchase: inline on desktop, pinned bar on mobile */}
@@ -227,13 +243,13 @@ function Content({ nft }: { nft: Nft }) {
               <p className="text-2xl font-bold text-accent md:hidden">{withUnit(nft.priceEth)}</p>
             </div>
             <div className="flex items-center gap-2 max-md:w-full">
-              {/* The cart is not built yet: disabled, not faked. */}
-              <button type="button" disabled title="Compra disponível em breve" className="h-10 w-[130px] rounded-md bg-primary text-sm font-bold text-ink disabled:opacity-60 max-md:h-[60px] max-md:flex-1 max-md:rounded-full max-md:text-base">
+              {/* Checkout is F6: "buy" puts the selection in the cart and opens it. */}
+              <button type="button" disabled={soldOut || add.isPending} onClick={() => addToCart(true)} className="h-10 w-[130px] rounded-md bg-primary text-sm font-bold text-ink disabled:opacity-60 max-md:h-[60px] max-md:flex-1 max-md:rounded-full max-md:text-base">
                 <span className="md:hidden">Comprar NFT</span>
                 <span className="max-md:hidden">COMPRAR</span>
               </button>
 <FavoriteButton nftId={nft.id} variant="desktop" />
-              <button type="button" disabled aria-label="Adicionar ao carrinho" title="Carrinho disponível em breve" className="flex size-[60px] items-center justify-center rounded-full bg-primary/10 text-accent disabled:opacity-60 md:hidden">
+              <button type="button" disabled={soldOut || add.isPending} onClick={() => addToCart(false)} aria-label="Adicionar ao carrinho" className="flex size-[60px] items-center justify-center rounded-full bg-primary/10 text-accent disabled:opacity-60 md:hidden">
                 <ShoppingCart />
               </button>
             </div>

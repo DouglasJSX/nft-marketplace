@@ -21,6 +21,7 @@ const queryClient = new QueryClient({
 const router = createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent' })
 
 // A request made with a token was rejected: private cache belongs to a dead session, so drop it and resume after login.
+sessionEvents.addEventListener('expired-quiet', () => resetSession(queryClient, null))
 sessionEvents.addEventListener('expired', () => {
   resetSession(queryClient, null)
   const { pathname, href } = router.state.location
