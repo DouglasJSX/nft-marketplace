@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/* Figma tokens. shadcn/ui variable names map onto them so components inherit the identity. */
+@theme {
+  --font-sans: "Roboto Mono", ui-monospace, monospace;
+  --color-ink: #140d0a;
+  --color-surface-card: #241612;
+  --color-surface-dark: #38220f;
+  --color-border-strong: #3f2319;
+  --color-border-soft: #55321f;
+  --color-primary: #d28a4c;
+  --color-primary-foreground: #140d0a;
+  --color-accent: #e89b55;
+  --color-accent-foreground: #140d0a;
+  --color-secondary: #b39463;
+  --color-secondary-foreground: #140d0a;
+  --color-text-primary: #f7f3ec;
+  --color-text-secondary: #cfb28c;
+  --color-foreground: #f5f1eb;
+  --color-background: #140d0a;
+  --color-card: #241612;
+  --color-card-foreground: #f7f3ec;
+  --color-muted: #38220f;
+  --color-muted-foreground: #cfb28c;
+  --color-border: #3f2319;
+  --color-input: #55321f;
+  --color-ring: #e89b55;
+  --color-destructive: #ef6a5a;
+  --radius: 0.5rem;
+}
+
+body {
+  @apply bg-background text-foreground font-sans antialiased;
+}
