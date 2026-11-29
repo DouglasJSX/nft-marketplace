@@ -1,6 +1,10 @@
 // In-memory mock database mirrored in localStorage, so accounts survive a refresh. Every mutation goes through commit().
 type StoredUser = { id: string; username: string; email: string; salt: string; hash: string }
-type Db = { users: StoredUser[]; sessions: Record<string, { userId: string; expiresAt: number }> }
+type Db = {
+  users: StoredUser[]
+  sessions: Record<string, { userId: string; expiresAt: number }>
+  favorites: Record<string, string[]> // userId -> NFT ids, oldest first
+}
 
 const KEY = 'gm:db:v1'
 export const SESSION_TTL_MS = 60 * 60 * 1000
@@ -8,11 +12,11 @@ export const SESSION_TTL_MS = 60 * 60 * 1000
 const load = (): Db => {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw) as Db
+    if (raw) return { favorites: {}, ...(JSON.parse(raw) as Partial<Db>) } as Db // `favorites` is missing in dbs saved before F3
   } catch {
     /* corrupt or blocked storage: start clean */
   }
-  return { users: [], sessions: {} }
+  return { users: [], sessions: {}, favorites: {} }
 }
 
 export const db: Db = load()

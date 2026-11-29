@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { authHandlers } from './auth'
+import { favoriteHandlers } from './favorites'
 import { nftHandlers } from './nfts'
 import { SCENARIOS, setScenario, type Scenario } from './scenario'
 import { socketHandlers } from './socket'
@@ -8,6 +9,7 @@ export const handlers = [
   http.get('/api/health', () => HttpResponse.json({ status: 'ok', mocks: true })),
   ...authHandlers,
   ...nftHandlers,
+  ...favoriteHandlers,
   // Control endpoints so Playwright (and a human with devtools) can switch scenarios at runtime.
   http.post('/__mock/scenario', async ({ request }) => {
     const { name } = (await request.json()) as { name?: Scenario }

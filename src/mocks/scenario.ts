@@ -1,7 +1,8 @@
 import { delay } from 'msw'
 
 // Network conditions the mock layer can simulate. Reproducible: no randomness, only request order.
-export const SCENARIOS = ['default', 'empty', 'slow', 'outOfOrder', 'error', 'offline', 'timeout'] as const
+// `writeError`: reads work, every write (favorites, ...) answers 500 — exercises optimistic rollback.
+export const SCENARIOS = ['default', 'empty', 'slow', 'outOfOrder', 'error', 'offline', 'timeout', 'writeError'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const KEY = 'gm:scenario'
