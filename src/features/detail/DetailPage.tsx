@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getRouteApi, Link, useCanGoBack, useRouter } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronLeft, Heart, ShoppingCart, Star } from 'lucide-react'
-import heartIcon from '@/assets/icons/heart.svg'
+import { ChevronLeft, ShoppingCart, Star } from 'lucide-react'
 import linkedin from '@/assets/icons/linkedin.svg'
 import message from '@/assets/icons/message.svg'
 import minus from '@/assets/icons/minus.svg'
@@ -16,6 +15,7 @@ import { CATEGORIES, NETWORKS, nftDetailQuery, nftListQuery, type Nft } from '@/
 import { ErrorState } from '@/components/ErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NftCard, NftCardSkeleton } from '@/features/catalog/NftCard'
+import { FavoriteButton } from './FavoriteButton'
 import { withUnit } from '@/lib/money'
 import { nftImage, nftSrcSet } from '@/lib/nftImage'
 import { cn } from '@/lib/utils'
@@ -227,14 +227,12 @@ function Content({ nft }: { nft: Nft }) {
               <p className="text-2xl font-bold text-accent md:hidden">{withUnit(nft.priceEth)}</p>
             </div>
             <div className="flex items-center gap-2 max-md:w-full">
-              {/* Cart and favorites are not built yet: disabled, not faked. */}
+              {/* The cart is not built yet: disabled, not faked. */}
               <button type="button" disabled title="Compra disponível em breve" className="h-10 w-[130px] rounded-md bg-primary text-sm font-bold text-ink disabled:opacity-60 max-md:h-[60px] max-md:flex-1 max-md:rounded-full max-md:text-base">
                 <span className="md:hidden">Comprar NFT</span>
                 <span className="max-md:hidden">COMPRAR</span>
               </button>
-              <button type="button" disabled title="Favoritos disponíveis em breve" className="hidden h-10 w-[130px] items-center justify-center gap-2 rounded-md border border-primary text-sm font-medium text-accent disabled:opacity-60 md:flex">
-                <img src={heartIcon} alt="" className="size-5" /> Favoritar
-              </button>
+<FavoriteButton nftId={nft.id} variant="desktop" />
               <button type="button" disabled aria-label="Adicionar ao carrinho" title="Carrinho disponível em breve" className="flex size-[60px] items-center justify-center rounded-full bg-primary/10 text-accent disabled:opacity-60 md:hidden">
                 <ShoppingCart />
               </button>
@@ -344,9 +342,7 @@ export function DetailPage() {
             <ChevronLeft />
           </Link>
         )}
-        <button type="button" disabled title="Favoritos disponíveis em breve" aria-label="Favoritar" className={cn(round, 'disabled:opacity-60')}>
-          <Heart className="size-4" />
-        </button>
+        <FavoriteButton nftId={nftId} variant="mobile" className={round} />
       </div>
       <nav aria-label="Trilha" className="mb-3 hidden text-[15px] font-bold md:block">
         <Link to="/">Início</Link> /{' '}

@@ -3,7 +3,7 @@ import { loginInput, registerInput } from '@/api/auth'
 import { createUser, db, commit, expireAllSessions, hashPassword, openSession, userFromToken } from './db'
 import { simulate } from './scenario'
 
-const fail = (status: number, code: string, message: string, fields?: Record<string, string>) =>
+export const fail = (status: number, code: string, message: string, fields?: Record<string, string>) =>
   HttpResponse.json({ error: { code, message, fields } }, { status })
 
 const publicUser = ({ id, username, email }: { id: string; username: string; email: string }) => ({ id, username, email })
