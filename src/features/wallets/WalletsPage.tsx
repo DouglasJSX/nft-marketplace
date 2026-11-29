@@ -8,6 +8,7 @@ import { useSaveWallet, walletInput, walletsQuery, type Slot, type WalletInput, 
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ProfileNav } from '@/features/profile/ProfileNav'
 
 export const control = 'h-10 w-full rounded-[3px] border border-border bg-ink px-3 text-sm text-text-primary placeholder:text-secondary aria-invalid:border-destructive'
 const EMPTY = { label: '', network: '', address: '' } as unknown as WalletInput
@@ -132,27 +133,30 @@ function WalletForm({ slot, wallets }: { slot: Slot; wallets: Wallets }) {
 export function WalletsPage() {
   const { data, error, isPending, isFetching, refetch } = useQuery(walletsQuery)
   return (
-    <main className="mx-auto flex w-full max-w-300 flex-col gap-10 px-4 py-8 md:px-0">
-      <h1 className="text-lg font-bold text-foreground">Carteiras</h1>
-      {isPending ? (
-        <div aria-hidden="true" className="flex flex-col gap-4">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-10" />
-          ))}
-        </div>
-      ) : error ? (
-        <ErrorState
-          title="Não foi possível carregar as carteiras"
-          message={error instanceof ApiError && error.status !== null ? error.message : 'Sem conexão. Tente novamente.'}
-          onRetry={() => void refetch()}
-          retrying={isFetching}
-        />
-      ) : (
-        <>
-          <WalletForm slot="primary" wallets={data} />
-          <WalletForm slot="secondary" wallets={data} />
-        </>
-      )}
+    <main className="mx-auto flex w-full max-w-300 flex-col gap-8 px-4 py-8 md:flex-row md:px-0">
+      <ProfileNav />
+      <div className="flex min-w-0 flex-1 flex-col gap-10">
+        <h1 className="text-lg font-bold text-foreground">Carteiras</h1>
+        {isPending ? (
+          <div aria-hidden="true" className="flex flex-col gap-4">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Skeleton key={i} className="h-10" />
+            ))}
+          </div>
+        ) : error ? (
+          <ErrorState
+            title="Não foi possível carregar as carteiras"
+            message={error instanceof ApiError && error.status !== null ? error.message : 'Sem conexão. Tente novamente.'}
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        ) : (
+          <>
+            <WalletForm slot="primary" wallets={data} />
+            <WalletForm slot="secondary" wallets={data} />
+          </>
+        )}
+      </div>
     </main>
   )
 }

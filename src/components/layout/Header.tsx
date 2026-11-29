@@ -1,10 +1,11 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useRouter } from '@tanstack/react-router'
-import { logout, resetSession, sessionQuery } from '@/api/auth'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { sessionQuery } from '@/api/auth'
 import { useCart } from '@/api/cart'
 import searchIcon from '@/assets/icons/search.svg'
 import cartIcon from '@/assets/icons/cart.svg'
 import logoutIcon from '@/assets/icons/logout.svg'
+import { useSignOut } from '@/features/profile/useSignOut'
 import { cn } from '@/lib/utils'
 
 const navItem = 'relative pb-[9px] text-base text-foreground'
@@ -16,14 +17,7 @@ const soon = 'cursor-not-allowed opacity-60'
 export function Header({ current }: { current: 'home' | 'market' }) {
   const { data: user } = useQuery(sessionQuery)
   const { count } = useCart()
-  const qc = useQueryClient()
-  const router = useRouter()
-  // Sign-out drops every private cache entry; realtime subscriptions are released with it once they exist (F7).
-  const signOut = async () => {
-    await logout()
-    resetSession(qc, null)
-    await router.navigate({ to: '/' })
-  }
+  const signOut = useSignOut()
   return (
     <header className="hidden border-b border-border md:block">
       <div className="mx-auto flex max-w-[1200px] items-start justify-between px-6 xl:px-0">
@@ -63,8 +57,8 @@ export function Header({ current }: { current: 'home' | 'market' }) {
           </Link>
           {user ? (
             <>
-              <Link to="/carteiras" className="text-sm text-text-secondary hover:text-accent">
-                Carteiras
+              <Link to="/perfil" className="text-sm text-text-secondary hover:text-accent">
+                Meu perfil
               </Link>
               <span className="max-w-32 truncate text-sm text-text-secondary">{user.username}</span>
               <button type="button" onClick={signOut} className="flex h-[35px] items-center justify-center gap-1 rounded-md bg-primary px-4 font-medium text-ink">

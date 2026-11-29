@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { mergeGuestCart } from './cart'
 import { api, getToken, setToken } from './client'
 
-export const userSchema = z.object({ id: z.string(), username: z.string(), email: z.string() })
+export const userSchema = z.object({ id: z.string(), username: z.string(), email: z.string(), displayName: z.string(), avatar: z.string().nullable() })
 export type User = z.infer<typeof userSchema>
 const authSchema = z.object({ token: z.string(), user: userSchema })
 

@@ -15,6 +15,7 @@ import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CarteirasRouteImport } from './routes/carteiras'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
+import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as NftsNftIdRouteImport } from './routes/nfts.$nftId'
 import { Route as PedidosOrderIdRouteImport } from './routes/pedidos.$orderId'
 
@@ -48,6 +49,11 @@ const PagamentoRoute = PagamentoRouteImport.update({
   path: '/pagamento',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NftsNftIdRoute = NftsNftIdRouteImport.update({
   id: '/nfts/$nftId',
   path: '/nfts/$nftId',
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/carteiras': typeof CarteirasRoute
   '/login': typeof LoginRoute
   '/pagamento': typeof PagamentoRoute
+  '/perfil': typeof PerfilRoute
   '/nfts/$nftId': typeof NftsNftIdRoute
   '/pedidos/$orderId': typeof PedidosOrderIdRoute
 }
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/carteiras': typeof CarteirasRoute
   '/login': typeof LoginRoute
   '/pagamento': typeof PagamentoRoute
+  '/perfil': typeof PerfilRoute
   '/nfts/$nftId': typeof NftsNftIdRoute
   '/pedidos/$orderId': typeof PedidosOrderIdRoute
 }
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/carteiras': typeof CarteirasRoute
   '/login': typeof LoginRoute
   '/pagamento': typeof PagamentoRoute
+  '/perfil': typeof PerfilRoute
   '/nfts/$nftId': typeof NftsNftIdRoute
   '/pedidos/$orderId': typeof PedidosOrderIdRoute
 }
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/carteiras'
     | '/login'
     | '/pagamento'
+    | '/perfil'
     | '/nfts/$nftId'
     | '/pedidos/$orderId'
   fileRoutesByTo: FileRoutesByTo
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/carteiras'
     | '/login'
     | '/pagamento'
+    | '/perfil'
     | '/nfts/$nftId'
     | '/pedidos/$orderId'
   id:
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/carteiras'
     | '/login'
     | '/pagamento'
+    | '/perfil'
     | '/nfts/$nftId'
     | '/pedidos/$orderId'
   fileRoutesById: FileRoutesById
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   CarteirasRoute: typeof CarteirasRoute
   LoginRoute: typeof LoginRoute
   PagamentoRoute: typeof PagamentoRoute
+  PerfilRoute: typeof PerfilRoute
   NftsNftIdRoute: typeof NftsNftIdRoute
   PedidosOrderIdRoute: typeof PedidosOrderIdRoute
 }
@@ -178,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PagamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nfts/$nftId': {
       id: '/nfts/$nftId'
       path: '/nfts/$nftId'
@@ -202,6 +222,7 @@ const rootRouteChildren: RootRouteChildren = {
   CarteirasRoute: CarteirasRoute,
   LoginRoute: LoginRoute,
   PagamentoRoute: PagamentoRoute,
+  PerfilRoute: PerfilRoute,
   NftsNftIdRoute: NftsNftIdRoute,
   PedidosOrderIdRoute: PedidosOrderIdRoute,
 }
