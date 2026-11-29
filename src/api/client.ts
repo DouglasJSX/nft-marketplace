@@ -40,8 +40,22 @@ export class ApiError extends Error {
   }
 }
 
+// Visitors keep a cart under this id until they sign in and it is merged into their account.
+const CART_KEY = 'gm:cart-id'
+let memoryCartId: string | undefined
+const getCartId = () => {
+  try {
+    let id = localStorage.getItem(CART_KEY)
+    if (!id) localStorage.setItem(CART_KEY, (id = crypto.randomUUID()))
+    return id
+  } catch {
+    return (memoryCartId ??= crypto.randomUUID()) // storage blocked: the visitor cart lasts for this page load
+  }
+}
+
 api.interceptors.request.use((config) => {
   const token = getToken()
+  config.headers.set('X-Cart-Id', getCartId())
   if (token) config.headers.set('Authorization', `Bearer ${token}`)
   return config
 })
@@ -55,7 +69,9 @@ api.interceptors.response.use(undefined, (error: unknown) => {
   if (error.response?.status === 401 && error.config?.headers?.get('Authorization') === `Bearer ${getToken()}`) {
     setToken(null)
     // The boot-time session probe just resolves to "signed out"; only a real action interrupts the user.
-    if (error.config.url !== '/auth/session') sessionEvents.dispatchEvent(new Event('expired'))
+    // The header's cart badge also reads on public pages: there the session just ends quietly, without a redirect.
+    const quiet = error.config.url === '/cart' && error.config.method === 'get'
+    if (error.config.url !== '/auth/session') sessionEvents.dispatchEvent(new Event(quiet ? 'expired-quiet' : 'expired'))
   }
   throw new ApiError(
     error.response?.status ?? null,

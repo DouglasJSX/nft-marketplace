@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useRouter } from '@tanstack/react-router'
 import { logout, resetSession, sessionQuery } from '@/api/auth'
+import { useCart } from '@/api/cart'
 import searchIcon from '@/assets/icons/search.svg'
 import cartIcon from '@/assets/icons/cart.svg'
 import logoutIcon from '@/assets/icons/logout.svg'
@@ -9,12 +10,12 @@ import { cn } from '@/lib/utils'
 const navItem = 'relative pb-[9px] text-base text-foreground'
 const active = 'font-bold text-accent after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent'
 
-// Cart, "Criadores" and "Aprenda" are not built yet (cart) or are out of scope:
-// they render disabled instead of pretending to work.
+// "Criadores" and "Aprenda" are out of scope: they render disabled instead of pretending to work.
 const soon = 'cursor-not-allowed opacity-60'
 
 export function Header({ current }: { current: 'home' | 'market' }) {
   const { data: user } = useQuery(sessionQuery)
+  const { count } = useCart()
   const qc = useQueryClient()
   const router = useRouter()
   // Sign-out drops every private cache entry; realtime subscriptions are released with it once they exist (F7).
@@ -52,9 +53,14 @@ export function Header({ current }: { current: 'home' | 'market' }) {
           <Link to="/" hash="busca" aria-label="Buscar NFTs">
             <img src={searchIcon} alt="" className="size-5" />
           </Link>
-          <button type="button" aria-disabled="true" title="Carrinho disponível em breve" aria-label="Carrinho" className={soon}>
+          <Link to="/carrinho" aria-label={count ? `Carrinho, ${count} ${count === 1 ? 'item' : 'itens'}` : 'Carrinho'} className="relative">
             <img src={cartIcon} alt="" className="size-6" />
-          </button>
+            {count > 0 && (
+              <span aria-hidden="true" className="absolute -top-1.5 -right-2 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-ink">
+                {count}
+              </span>
+            )}
+          </Link>
           {user ? (
             <>
               <span className="max-w-32 truncate text-sm text-text-secondary">{user.username}</span>

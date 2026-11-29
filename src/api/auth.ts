@@ -1,6 +1,7 @@
 import { queryOptions, type QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 import { z } from 'zod'
+import { mergeGuestCart } from './cart'
 import { api, getToken, setToken } from './client'
 
 export const userSchema = z.object({ id: z.string(), username: z.string(), email: z.string() })
@@ -23,6 +24,7 @@ export type RegisterInput = z.infer<typeof registerInput>
 const open = async (path: string, body: unknown) => {
   const { token, user } = authSchema.parse((await api.post(path, body)).data)
   setToken(token)
+  await mergeGuestCart()
   return user
 }
 export const login = (input: LoginInput) => open('/auth/login', input)
