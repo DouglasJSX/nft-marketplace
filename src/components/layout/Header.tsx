@@ -63,6 +63,9 @@ export function Header({ current }: { current: 'home' | 'market' }) {
           </Link>
           {user ? (
             <>
+              <Link to="/carteiras" className="text-sm text-text-secondary hover:text-accent">
+                Carteiras
+              </Link>
               <span className="max-w-32 truncate text-sm text-text-secondary">{user.username}</span>
               <button type="button" onClick={signOut} className="flex h-[35px] items-center justify-center gap-1 rounded-md bg-primary px-4 font-medium text-ink">
                 <img src={logoutIcon} alt="" className="size-5" />

@@ -1,9 +1,11 @@
 // In-memory mock database mirrored in localStorage, so accounts survive a refresh. Every mutation goes through commit().
 type StoredUser = { id: string; username: string; email: string; salt: string; hash: string }
+type Wallet = { label: string; network: string; address: string }
 type Db = {
   users: StoredUser[]
   sessions: Record<string, { userId: string; expiresAt: number }>
   favorites: Record<string, string[]> // userId -> NFT ids, oldest first
+  wallets: Record<string, { primary?: Wallet | null; secondary?: Wallet | null }> // userId -> wallets
   carts: Record<string, { items: { nftId: string; editionId: string; qty: number }[]; coupon: string | null }> // key: userId, or `guest:<cart id>`
 }
 
@@ -13,11 +15,11 @@ export const SESSION_TTL_MS = 60 * 60 * 1000
 const load = (): Db => {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { favorites: {}, carts: {}, ...(JSON.parse(raw) as Partial<Db>) } as Db // `favorites`/`carts` are missing in dbs saved before F3/F4
+    if (raw) return { favorites: {}, carts: {}, wallets: {}, ...(JSON.parse(raw) as Partial<Db>) } as Db // `favorites`/`carts`/`wallets` are missing in dbs saved before F3/F4/F5
   } catch {
     /* corrupt or blocked storage: start clean */
   }
-  return { users: [], sessions: {}, favorites: {}, carts: {} }
+  return { users: [], sessions: {}, favorites: {}, carts: {}, wallets: {} }
 }
 
 export const db: Db = load()

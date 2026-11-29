@@ -4,6 +4,7 @@ import { cartHandlers } from './cart'
 import { favoriteHandlers } from './favorites'
 import { nftHandlers } from './nfts'
 import { SCENARIOS, setScenario, type Scenario } from './scenario'
+import { walletHandlers } from './wallets'
 import { socketHandlers } from './socket'
 
 export const handlers = [
@@ -12,6 +13,7 @@ export const handlers = [
   ...nftHandlers,
   ...favoriteHandlers,
   ...cartHandlers,
+  ...walletHandlers,
   // Control endpoints so Playwright (and a human with devtools) can switch scenarios at runtime.
   http.post('/__mock/scenario', async ({ request }) => {
     const { name } = (await request.json()) as { name?: Scenario }
