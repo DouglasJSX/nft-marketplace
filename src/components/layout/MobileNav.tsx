@@ -35,8 +35,8 @@ export function MobileNav() {
       <Link to="/carrinho" aria-label="Carrinho" className="flex size-10 items-center justify-center text-text-secondary">
         <ShoppingCart />
       </Link>
-      {/* Profile arrives in F8; until then this is the mobile way into sign-in. */}
-      <Link to="/login" aria-label="Entrar" className="flex size-10 items-center justify-center text-text-secondary">
+      {/* Private route: signed-out visitors are sent to sign-in and come back. */}
+      <Link to="/perfil" aria-label="Perfil" className="flex size-10 items-center justify-center text-text-secondary">
         <User />
       </Link>
     </nav>

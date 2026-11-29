@@ -1,5 +1,5 @@
 // In-memory mock database mirrored in localStorage, so accounts survive a refresh. Every mutation goes through commit().
-type StoredUser = { id: string; username: string; email: string; salt: string; hash: string }
+export type StoredUser = { id: string; username: string; email: string; salt: string; hash: string; displayName?: string; avatar?: string | null }
 import type { Order } from '@/api/orders'
 
 type Wallet = { label: string; network: string; address: string }
