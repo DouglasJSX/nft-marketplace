@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, Minus, Plus, Trash2 } from 'lucide-react'
-import { sessionQuery } from '@/api/auth'
 import { cartApi, useCart, useCartAction, type Cart, type CartItem } from '@/api/cart'
 import { ApiError } from '@/api/client'
 import { nftListQuery } from '@/api/nfts'
@@ -117,7 +116,6 @@ function Coupon({ cart }: { cart: Cart }) {
 
 function Summary({ cart }: { cart: Cart }) {
   const router = useRouter()
-  const { data: user } = useQuery(sessionQuery)
   const { quote } = cart
   const row = 'flex items-start justify-between gap-2'
   return (
@@ -151,12 +149,11 @@ function Summary({ cart }: { cart: Cart }) {
         </div>
       </dl>
       <div className="flex flex-col items-center gap-3">
-        {/* Payment arrives in F6: a visitor is asked to sign in first (checkout needs an account), a member sees it disabled. */}
+        {/* /pagamento is private: a visitor is sent to sign in and comes back to it. */}
         <button
           type="button"
-          disabled={quote.issues.length > 0 || Boolean(user)}
-          title={user ? 'Pagamento disponível em breve' : undefined}
-          onClick={() => void router.navigate({ to: '/login', search: { redirect: '/carrinho' } })}
+          disabled={quote.issues.length > 0}
+          onClick={() => void router.navigate({ to: '/pagamento' })}
           className="h-10 w-full rounded-[3px] bg-primary text-[15px] font-bold text-ink disabled:opacity-60 max-md:h-[60px] max-md:rounded-full max-md:text-base"
         >
           Conectar e finalizar

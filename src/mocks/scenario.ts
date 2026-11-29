@@ -2,7 +2,9 @@ import { delay } from 'msw'
 
 // Network conditions the mock layer can simulate. Reproducible: no randomness, only request order.
 // `writeError`: reads work, every write (favorites, ...) answers 500 — exercises optimistic rollback.
-export const SCENARIOS = ['default', 'empty', 'slow', 'outOfOrder', 'error', 'offline', 'timeout', 'writeError'] as const
+// Checkout: `paymentDeclined` (orders end declined), `orderTimeout` (a new order is created but its answer never arrives),
+// `walletRejected` (the wallet refuses the connection).
+export const SCENARIOS = ['default', 'empty', 'slow', 'outOfOrder', 'error', 'offline', 'timeout', 'writeError', 'paymentDeclined', 'orderTimeout', 'walletRejected'] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
 const KEY = 'gm:scenario'
