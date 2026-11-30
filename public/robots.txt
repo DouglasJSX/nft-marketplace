@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# Private flows (they redirect to the login anyway).
+Disallow: /carrinho
+Disallow: /pagamento
+Disallow: /pedidos/
+Disallow: /perfil
+Disallow: /carteiras
+
+Sitemap: https://project-nft-marketplace.vercel.app/sitemap.xml
