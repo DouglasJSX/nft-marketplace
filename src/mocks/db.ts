@@ -77,4 +77,9 @@ export function expireAllSessions() {
 }
 
 // Demo account so a reviewer can sign in without registering first (fictitious credentials).
-if (!db.users.some((u) => u.email === 'demo@kurio.test')) await createUser('demo', 'demo@kurio.test', 'Demo1234!')
+// Two accounts, so user isolation (favorites, cart, orders) can be checked without registering.
+for (const [username, email, password] of [
+  ['demo', 'demo@kurio.test', 'Demo1234!'],
+  ['colecionador', 'colecionador@kurio.test', 'Colecao1234!'],
+] as const)
+  if (!db.users.some((u) => u.email === email)) await createUser(username, email, password)

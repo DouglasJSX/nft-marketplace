@@ -96,7 +96,6 @@ Definido em `src/app.tsx`:
 ## Limitações e desvios
 
 - **Regressão visual:** não há `toHaveScreenshot` nem baselines versionadas. As baselines devem ser geradas no container do Playwright (não no Windows), o que não foi feito.
-- **Usuários:** o seed tem uma conta (`demo@kurio.test`). A spec pede pelo menos duas; a segunda precisa ser cadastrada.
 - **Painel "Mock controls":** não há painel na interface; os cenários são selecionados por URL.
 - **Lighthouse mobile:** Performance 87 (início) e 89 (detalhe), abaixo da meta de 90. O LCP de ~3,6 s vem da cadeia MSW → app → API → imagem; detalhes e justificativa em [lighthouse/README.md](lighthouse/README.md). Os mocks não foram desligados.
 - **Acessibilidade:** zoom de 200% e contraste não são automatizados. O overflow horizontal foi testado só nas rotas públicas (390/768/1440).

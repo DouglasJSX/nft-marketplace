@@ -39,8 +39,9 @@ Não há outras variáveis nem serviços externos.
 | E-mail | Senha |
 | --- | --- |
 | `demo@kurio.test` | `Demo1234!` |
+| `colecionador@kurio.test` | `Colecao1234!` |
 
-Outras contas são criadas em `/cadastro` (e-mail ou usuário repetido retorna 409). Para testar a troca de usuário, cadastre um segundo.
+Outras contas são criadas em `/cadastro` (e-mail ou usuário repetido retorna 409). As duas contas acima permitem testar a troca de usuário.
 
 Cupons: `KURIO10` (10%), `KURIO20` (expirado, retorna erro); qualquer outro código é inválido.
 
