@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as CarteirasRouteImport } from './routes/carteiras'
+import { Route as EmBreveRouteImport } from './routes/em-breve'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PagamentoRouteImport } from './routes/pagamento'
 import { Route as PerfilRouteImport } from './routes/perfil'
@@ -37,6 +38,11 @@ const CarrinhoRoute = CarrinhoRouteImport.update({
 const CarteirasRoute = CarteirasRouteImport.update({
   id: '/carteiras',
   path: '/carteiras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmBreveRoute = EmBreveRouteImport.update({
+  id: '/em-breve',
+  path: '/em-breve',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/cadastro': typeof CadastroRoute
   '/carrinho': typeof CarrinhoRoute
   '/carteiras': typeof CarteirasRoute
+  '/em-breve': typeof EmBreveRoute
   '/login': typeof LoginRoute
   '/pagamento': typeof PagamentoRoute
   '/perfil': typeof PerfilRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/cadastro': typeof CadastroRoute
   '/carrinho': typeof CarrinhoRoute
   '/carteiras': typeof CarteirasRoute
+  '/em-breve': typeof EmBreveRoute
   '/login': typeof LoginRoute
   '/pagamento': typeof PagamentoRoute
   '/perfil': typeof PerfilRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/cadastro': typeof CadastroRoute
   '/carrinho': typeof CarrinhoRoute
   '/carteiras': typeof CarteirasRoute
+  '/em-breve': typeof EmBreveRoute
   '/login': typeof LoginRoute
   '/pagamento': typeof PagamentoRoute
   '/perfil': typeof PerfilRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/carrinho'
     | '/carteiras'
+    | '/em-breve'
     | '/login'
     | '/pagamento'
     | '/perfil'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/carrinho'
     | '/carteiras'
+    | '/em-breve'
     | '/login'
     | '/pagamento'
     | '/perfil'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/cadastro'
     | '/carrinho'
     | '/carteiras'
+    | '/em-breve'
     | '/login'
     | '/pagamento'
     | '/perfil'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   CadastroRoute: typeof CadastroRoute
   CarrinhoRoute: typeof CarrinhoRoute
   CarteirasRoute: typeof CarteirasRoute
+  EmBreveRoute: typeof EmBreveRoute
   LoginRoute: typeof LoginRoute
   PagamentoRoute: typeof PagamentoRoute
   PerfilRoute: typeof PerfilRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/carteiras'
       fullPath: '/carteiras'
       preLoaderRoute: typeof CarteirasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/em-breve': {
+      id: '/em-breve'
+      path: '/em-breve'
+      fullPath: '/em-breve'
+      preLoaderRoute: typeof EmBreveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   CadastroRoute: CadastroRoute,
   CarrinhoRoute: CarrinhoRoute,
   CarteirasRoute: CarteirasRoute,
+  EmBreveRoute: EmBreveRoute,
   LoginRoute: LoginRoute,
   PagamentoRoute: PagamentoRoute,
   PerfilRoute: PerfilRoute,

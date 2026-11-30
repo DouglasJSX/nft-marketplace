@@ -1,9 +1,9 @@
-@import "tailwindcss";
-@import "@fontsource-variable/roboto-mono";
+@import 'tailwindcss';
+@import '@fontsource-variable/roboto-mono';
 
 /* Figma tokens. shadcn/ui variable names map onto them so components inherit the identity. */
 @theme {
-  --font-sans: "Roboto Mono Variable", ui-monospace, monospace;
+  --font-sans: 'Roboto Mono Variable', ui-monospace, monospace;
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   @keyframes shimmer {
     to {
@@ -36,13 +36,22 @@
   --radius: 0.5rem;
 }
 
+* {
+  @apply scroll-smooth;
+}
+
 body {
   @apply bg-background text-foreground font-sans antialiased;
 }
 
 /* Skeletons: shimmer is a moving gradient; users who prefer reduced motion get a static block of the same size. */
 .skeleton {
-  background: linear-gradient(90deg, var(--color-surface-card) 25%, var(--color-surface-dark) 50%, var(--color-surface-card) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-card) 25%,
+    var(--color-surface-dark) 50%,
+    var(--color-surface-card) 75%
+  );
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
 }
@@ -55,4 +64,28 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
+}
+
+/* Text fields get a soft glow plus an accent border instead of the heavy offset outline: still clearly visible, less intrusive. */
+input:not([type='checkbox'], [type='radio'], [type='file']):focus-visible,
+textarea:focus-visible,
+[data-slot='select-trigger']:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ring) 22%, transparent);
+}
+
+/* Tailwind 4 resets buttons to the default cursor: restore the pointer on everything clickable. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  label:has(input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
 }

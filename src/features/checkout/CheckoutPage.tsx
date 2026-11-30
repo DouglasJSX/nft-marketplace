@@ -12,7 +12,7 @@ import { buyerInput, connectWallet, orderQuery, useCreateOrder, type BuyerInput 
 import { SLOTS, walletsQuery, type Slot } from '@/api/wallets'
 import { ErrorState } from '@/components/ErrorState'
 import { Skeleton } from '@/components/ui/skeleton'
-import { control, Labelled } from '@/features/wallets/WalletsPage'
+import { control, Labelled, NetworkSelect } from '@/features/wallets/WalletsPage'
 import { formatEth, withUnit } from '@/lib/money'
 import { nftImage } from '@/lib/nftImage'
 import { shortAddress } from '@/lib/utils'
@@ -212,16 +212,7 @@ export function CheckoutPage() {
                   {(p) => <input {...p} type="email" autoComplete="email" className={control} {...form.register('email')} />}
                 </Labelled>
                 <Labelled label="Rede" error={errors.network?.message}>
-                  {(p) => (
-                    <select {...p} className={control} {...form.register('network')}>
-                      <option value="">Selecione uma rede</option>
-                      {NETWORKS.map((n) => (
-                        <option key={n.id} value={n.id}>
-                          {n.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
+                  {(p) => <NetworkSelect form={form} a11y={p} />}
                 </Labelled>
                 <div className="flex flex-col gap-1 md:col-span-2">
                   <label htmlFor="note" className="text-[15px] text-foreground">

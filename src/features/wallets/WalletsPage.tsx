@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react'
-import { useForm, useWatch, type Path, type Resolver } from 'react-hook-form'
+import { Controller, useForm, useWatch, type Control, type FieldValues, type Path, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError } from '@/api/client'
@@ -7,10 +7,36 @@ import { NETWORKS } from '@/api/nfts'
 import { useSaveWallet, walletInput, walletsQuery, type Slot, type WalletInput, type Wallets } from '@/api/wallets'
 import { ErrorState } from '@/components/ErrorState'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ProfileNav } from '@/features/profile/ProfileNav'
 
 export const control = 'h-10 w-full rounded-[3px] border border-border bg-ink px-3 text-sm text-text-primary placeholder:text-secondary aria-invalid:border-destructive'
+
+// The shadcn Select bound to a form's `network` field. The trigger is a button, so the label, aria-invalid and focus-on-error all work as for inputs.
+export function NetworkSelect<T extends FieldValues>({ form, a11y }: { form: { control: Control<T> }; a11y: A11y }) {
+  return (
+    <Controller
+      control={form.control}
+      name={'network' as Path<T>}
+      render={({ field }) => (
+        <Select value={field.value ?? ''} onValueChange={field.onChange}>
+          <SelectTrigger {...a11y} ref={field.ref} onBlur={field.onBlur} className={control}>
+            <SelectValue placeholder="Selecione uma rede" />
+          </SelectTrigger>
+          <SelectContent>
+            {NETWORKS.map((n) => (
+              <SelectItem key={n.id} value={n.id}>
+                {n.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+    />
+  )
+}
+
 const EMPTY = { label: '', network: '', address: '' } as unknown as WalletInput
 type A11y = { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }
 const TITLES: Record<Slot, string> = { primary: 'Carteira principal', secondary: 'Carteira secundária' }
@@ -94,16 +120,7 @@ function WalletForm({ slot, wallets }: { slot: Slot; wallets: Wallets }) {
           {(p) => <input {...p} autoComplete="off" className={control} {...form.register('label')} />}
         </Labelled>
         <Labelled label="Rede" error={errors.network?.message}>
-          {(p) => (
-            <select {...p} className={control} {...form.register('network')}>
-              <option value="">Selecione uma rede</option>
-              {NETWORKS.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {n.label}
-                </option>
-              ))}
-            </select>
-          )}
+          {(p) => <NetworkSelect form={form} a11y={p} />}
         </Labelled>
         <div className="md:col-span-2">
           <Labelled label="Endereço da carteira" error={errors.address?.message}>

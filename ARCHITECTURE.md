@@ -102,3 +102,8 @@ Definido em `src/app.tsx`:
 - **Carteiras e perfil:** ficaram de fora ENS, apelido da carteira, código de indicação e avatar no cabeçalho (sem uso na spec). Avatar: PNG/JPG/WebP de até 200 KB, guardado como data URL.
 - **Listas ordenadas por preço** não se reordenam com `nft.updated` até o próximo refetch.
 - **Login com retorno:** o `?redirect=` devolve o usuário à tela anterior depois do login (desvio do Figma, que não desenha esse estado).
+- **Links fora do escopo:** "Criadores", "Aprenda" e os itens do rodapé sem tela vão para `/em-breve`, que diz que a área não faz parte da demonstração. Onde há tela (perfil, carteiras, categorias do catálogo) o link é real. As redes sociais abrem a página inicial de cada rede em nova aba.
+- **Banner da Início:** carrossel de 3 destaques cujos pontos são o seletor. Sem rotação automática (exigiria um controle de pausa); no mobile o banner é estático, como no frame do Figma.
+- **Select:** o `Select` do shadcn (Radix) substitui o `<select>` nativo na ordenação, no pagamento e nas carteiras.
+- **SEO:** título e descrição, canonical, Open Graph e Twitter Card (`public/og-image.png`, 1200×630), favicon (SVG, ICO e PNG), manifest, `robots.txt` e `sitemap.xml`. As URLs absolutas usam o domínio da Vercel; troque-as se o domínio mudar. Os títulos por tela ficam em `Layout.tsx`. É uma SPA: sem renderização no servidor, o crawler depende de executar JavaScript.
+
