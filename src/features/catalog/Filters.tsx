@@ -132,7 +132,7 @@ export function Filters({
         </div>
       )}
       {hasFilters && (
-        <Button type="button" variant="outline" onClick={onClear} className="border-border-soft bg-transparent text-text-primary">
+        <Button type="button" variant="outline" onClick={onClear} className="border-border-soft bg-transparent text-text-primary hover:border-accent hover:bg-surface-dark hover:text-accent">
           Limpar filtros
         </Button>
       )}

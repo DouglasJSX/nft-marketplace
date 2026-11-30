@@ -3,7 +3,6 @@ import { getRouteApi, Link, useLocation } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Dialog } from 'radix-ui'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
-import arrowDown from '@/assets/icons/arrow-down.svg'
 import promoMask from '@/assets/icons/promo-mask.svg'
 import { ApiError } from '@/api/client'
 import { featuredNftQuery, nftListQuery, SORTS, TABS, type Nft } from '@/api/nfts'
@@ -15,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { Filters } from './Filters'
 import { Hero } from './Hero'
 import { NftCard, NftCardSkeleton } from './NftCard'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Pagination } from './Pagination'
 import { PAGE_SIZE, toParams, type CatalogSearch } from './search'
 
@@ -118,7 +118,8 @@ export function CatalogPage() {
 
   // Any filter change goes back to page 1; typing in the search box replaces the history entry instead of stacking one per pause.
   const update = (patch: Partial<CatalogSearch>, replace = false) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }), replace })
+    // resetScroll: false: applying a filter must not throw the reader to the top of the page.
+    navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }), replace, resetScroll: false })
   const [clears, setClears] = useState(0) // remounts SearchField so a pending, uncommitted draft is dropped too
   const clear = () => {
     setClears((n) => n + 1)
@@ -179,20 +180,20 @@ export function CatalogPage() {
               <button type="button" onClick={() => setDrawer(true)} className="flex items-center gap-2 text-[15px] lg:hidden">
                 <SlidersHorizontal className="size-4" /> Filtros
               </button>
-              <label className="relative flex items-center gap-2 text-[15px]">
+              <label className="flex items-center gap-2 text-[15px]">
                 <span className="max-md:sr-only">Ordenar por:</span>
-                <select
-                  value={search.sort ?? 'recent'}
-                  onChange={(e) => update({ sort: e.target.value === 'recent' ? undefined : (e.target.value as CatalogSearch['sort']) })}
-                  className="cursor-pointer appearance-none bg-transparent pr-5"
-                >
-                  {SORTS.map((s) => (
-                    <option key={s.id} value={s.id} className="bg-surface-card">
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-                <img src={arrowDown} alt="" className="pointer-events-none absolute right-0 size-4" />
+                <Select value={search.sort ?? 'recent'} onValueChange={(v) => update({ sort: v === 'recent' ? undefined : (v as CatalogSearch['sort']) })}>
+                  <SelectTrigger className="cursor-pointer">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent align="end">
+                    {SORTS.map((s) => (
+                      <SelectItem key={s.id} value={s.id}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </label>
             </div>
           </div>
@@ -220,7 +221,7 @@ export function CatalogPage() {
               <p className="text-lg font-bold text-text-primary">Nenhum NFT encontrado</p>
               <p className="text-sm text-text-secondary">Ajuste a busca ou remova alguns filtros.</p>
               {hasFilters && (
-                <button type="button" onClick={clear} className="rounded-md bg-primary px-4 py-2 font-bold text-ink">
+                <button type="button" onClick={clear} className="rounded-md bg-primary px-4 py-2 font-bold text-ink transition-colors hover:bg-accent">
                   Limpar filtros
                 </button>
               )}
@@ -233,7 +234,7 @@ export function CatalogPage() {
             </div>
           )}
 
-          {data && <div className="flex justify-center"><Pagination page={data.page} totalPages={data.totalPages} /></div>}
+          {data && <div className="flex justify-end"><Pagination page={data.page} totalPages={data.totalPages} /></div>}
         </section>
       </div>
 
