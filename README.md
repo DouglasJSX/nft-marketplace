@@ -1,83 +1,87 @@
 # NFT Marketplace (Kurio)
 
-Marketplace de NFTs em React + TypeScript. Backend, autenticação, carteiras, pagamentos e eventos em tempo real são **simulados na camada de rede com MSW**, inclusive o Socket.IO (`@mswjs/socket.io-binding`). O enunciado original está em [docs/SPEC.md](docs/SPEC.md). Decisões, contratos e limitações estão em [ARCHITECTURE.md](ARCHITECTURE.md).
+A React and TypeScript NFT marketplace prototype. Backend services, authentication, wallets, payments and real-time events are **simulated at the network layer using MSW**, including Socket.IO through `@mswjs/socket.io-binding`. The original challenge specification is in [docs/SPEC.md](docs/SPEC.md). Design decisions, contracts and limitations are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-- Aplicação: https://project-nft-marketplace.vercel.app/
-- Repositório: https://github.com/DouglasJSX/nft-marketplace
+## Development context
+
+This recruitment challenge was implemented primarily through AI-generated code using Claude and specialized AI skills (Ponytail and ECC). My direct contribution focused on repository setup and deployment. The stack and technical documentation describe the project, not independent mastery of every implementation detail.
+
+- Application: https://project-nft-marketplace.vercel.app/
+- Repository: https://github.com/DouglasJSX/nft-marketplace
 
 ## Setup
 
-Requer Node 22+.
+Requires Node.js 22 or newer.
 
 ```bash
 npm ci
-npm run dev          # desenvolvimento com mocks (http://localhost:5173)
+npm run dev          # development with mocks (http://localhost:5173)
 ```
 
-| Comando | O que faz |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Vite com MSW ativo |
-| `npm run build` | `tsc -b` + build de produção (inclui o MSW: é o build de demonstração) |
-| `npm run preview` | Serve o build em http://localhost:4173 |
-| `npm run typecheck` | Verificação de tipos |
+| `npm run dev` | Vite with MSW enabled |
+| `npm run build` | `tsc -b` and production build (includes MSW for the demo) |
+| `npm run preview` | Serves the build at http://localhost:4173 |
+| `npm run typecheck` | Type checking |
 | `npm run lint` | ESLint |
-| `npm run test:e2e` | Playwright (Chromium, desktop 1440 e mobile Pixel 7); builda e sobe o preview sozinho. Relatório HTML em `playwright-report/`, traces das falhas em `test-results/` |
-| `npm run lighthouse` | 3 medições × 2 páginas × 2 perfis; relatórios e medianas em `lighthouse/reports/` ([lighthouse/README.md](lighthouse/README.md)) |
+| `npm run test:e2e` | Playwright (Chromium, desktop 1440 and mobile Pixel 7); builds and starts preview automatically. HTML report in `playwright-report/`, failure traces in `test-results/` |
+| `npm run lighthouse` | 3 measurements × 2 pages × 2 profiles; reports and medians in `lighthouse/reports/` ([lighthouse/README.md](lighthouse/README.md)) |
 
-Na primeira execução do Playwright: `npx playwright install chromium`.
+Before the first Playwright run: `npx playwright install chromium`.
 
-## Variáveis de ambiente
+## Environment variables
 
-| Variável | Padrão | Efeito |
+| Variable | Default | Effect |
 | --- | --- | --- |
-| `VITE_MOCKS` | ligado | `VITE_MOCKS=false` não inicia o MSW. Não há outro backend, então a app não funciona sem mocks. |
+| `VITE_MOCKS` | Enabled | `VITE_MOCKS=false` prevents MSW from starting. There is no alternative backend, so the application does not work without mocks. |
 
-Não há outras variáveis nem serviços externos.
+No other variables or external services are required.
 
-## Credenciais fictícias
+## Fictional demo credentials
 
-| E-mail | Senha |
+| Email | Password |
 | --- | --- |
 | `demo@kurio.test` | `Demo1234!` |
 | `colecionador@kurio.test` | `Colecao1234!` |
 
-Outras contas são criadas em `/cadastro` (e-mail ou usuário repetido retorna 409). As duas contas acima permitem testar a troca de usuário.
+Additional accounts can be created at `/cadastro` (duplicate email or username returns 409). These two accounts allow testing user switching.
 
-Cupons: `KURIO10` (10%), `KURIO20` (expirado, retorna erro); qualquer outro código é inválido.
+Coupons: `KURIO10` (10%), `KURIO20` (expired, returns an error); any other code is invalid.
 
-## Cenários e reset
+## Scenarios and reset
 
-Selecione pela URL. A escolha fica em `localStorage` e o parâmetro é removido da barra de endereço.
+Select a scenario through the URL. The choice is stored in `localStorage` and the parameter is removed from the address bar.
 
-- `/?scenario=<nome>` ativa um cenário.
-- `/?reset=1` volta ao cenário `default`.
-- O estado dos mocks (usuários, carrinho, favoritos, carteiras, pedidos, catálogo) fica em `localStorage["gm:db:v1"]`. Para restaurá-lo por inteiro, limpe os dados do site (DevTools → Application → Clear site data) ou use uma janela anônima.
+- `/?scenario=<name>` activates a scenario.
+- `/?reset=1` restores the `default` scenario.
+- Mock state (users, cart, favorites, wallets, orders and catalog) is stored in `localStorage["gm:db:v1"]`. To reset it completely, clear site data (DevTools > Application > Clear site data) or use a private browsing window.
 
-| Cenário | Efeito |
+| Scenario | Effect |
 | --- | --- |
-| `default` | Sucesso; consultas do catálogo com latência fixa de 120 ms |
-| `empty` | Catálogo vazio |
-| `slow` | Catálogo responde em 2,5 s (skeletons) |
-| `outOfOrder` | Consultas ímpares respondem em 1,5 s e as pares em 100 ms: a mais nova chega antes |
-| `error` | Catálogo responde 500 |
-| `offline` | Falha de conexão no catálogo |
-| `timeout` | Catálogo nunca responde |
-| `writeError` | Leituras funcionam, toda escrita responde 500 (favoritos: atualização otimista e rollback) |
-| `paymentDeclined` | Pedidos terminam recusados |
-| `orderTimeout` | O pedido é criado, mas a resposta nunca chega; reenviar com a mesma chave de idempotência recupera o mesmo pedido |
-| `walletRejected` | A carteira recusa a conexão |
+| `default` | Success; catalog requests have a fixed 120 ms latency |
+| `empty` | Empty catalog |
+| `slow` | Catalog responds in 2.5 s (skeletons) |
+| `outOfOrder` | Odd-numbered requests respond in 1.5 s and even-numbered requests in 100 ms: the newer response arrives first |
+| `error` | Catalog returns 500 |
+| `offline` | Catalog connection failure |
+| `timeout` | Catalog never responds |
+| `writeError` | Reads work; all writes return 500 (favorites use optimistic updates and rollback) |
+| `paymentDeclined` | Orders end in a declined state |
+| `orderTimeout` | Order is created but the response never arrives; retrying with the same idempotency key recovers the same order |
+| `walletRejected` | Wallet rejects the connection |
 
-Para se recuperar de `error`, `offline` ou `timeout`: troque para `/?scenario=default` e use "Tentar novamente".
+To recover from `error`, `offline` or `timeout`, switch to `/?scenario=default` and select "Tentar novamente" (Try again).
 
-Outros fluxos de falha (endpoints que existem só no service worker, sem servidor; o Playwright os chama por `fetch` na própria página):
+Other failure flows (endpoints exist only in the service worker, without a server; Playwright calls them through `fetch` on the page):
 
-- **Sessão expirada:** `fetch('/__mock/expire-session', {method:'POST'})` no console e depois navegue por uma rota privada.
-- **Preço ou estoque mudando durante a compra:** `POST /__mock/emit` com `{"nftId":"nft-001","priceEth":"2.5"}` (ou `"available": {...}`) com o carrinho aberto.
-- **Evento duplicado ou antigo:** `POST /__mock/emit` com `{"event": <evento cru>}` reenvia sem alterar dados.
-- **Queda do socket:** `POST /__mock/disconnect` com `{"ms":5000}` derruba as conexões e recusa novas por 5 s.
+- **Expired session:** run `fetch('/__mock/expire-session', {method:'POST'})` in the console and navigate to a private route.
+- **Price or inventory changing during checkout:** send `POST /__mock/emit` with `{"nftId":"nft-001","priceEth":"2.5"}` (or `"available": {...}`) while the cart is open.
+- **Duplicate or old event:** `POST /__mock/emit` with `{"event": <raw event>}` resends without changing data.
+- **Socket disconnection:** `POST /__mock/disconnect` with `{"ms":5000}` drops connections and rejects new connections for 5 seconds.
 
-## Testes
+## Tests
 
-`npm run test:e2e` roda os fluxos em `e2e/` (catálogo, detalhe, auth, favoritos, carrinho, checkout, perfil, carteiras, tempo real, resiliência, acessibilidade), cada teste com estado isolado (`e2e/helpers.ts`). Tempo real passa pelo `socket.io-client` real e REST pelos handlers MSW.
+`npm run test:e2e` runs the flows in `e2e/` (catalog, detail, auth, favorites, cart, checkout, profile, wallets, real time, resilience and accessibility), each with isolated state (`e2e/helpers.ts`). Real-time communication uses the actual `socket.io-client` and REST requests use MSW handlers.
 
-Não há regressão visual com baselines ainda (ver "Limitações" em ARCHITECTURE.md).
+Visual regression baselines are not yet implemented (see limitations in ARCHITECTURE.md).
